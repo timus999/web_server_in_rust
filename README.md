@@ -13,3 +13,17 @@ Steps:
 4. Test: Send requests via curl localhost:8080 and verify echoes.
 
 ### Milestone: A server that runs and responds to telnet/curl without crashing.
+
+### Phase 2: HTTP Parsing and Response (Protocol Handling – 2-3 weeks)
+
+Goals: Parse HTTP requests and send valid responses. No external crates for parsing—build your own to learn deeply.
+Key Rust Skills: String manipulation, enums for HTTP methods/statuses, borrowing in parsers, pattern matching.
+Steps:
+Define HTTP structures: Enums for Method (GET, POST), structs for Request (method, path, headers as HashMap<String, String>, body).
+Write a parser: Read from TcpStream into a buffer, split on \r\n\r\n for headers/body. Use str::split and matching for method/path/version.
+Handle responses: Struct for Response (status, headers, body). Serialize to bytes and write back.
+Add simple routing: Match path to handlers (e.g., "/" returns "Hello, World!").
+Edge cases: Handle malformed requests, large bodies (chunked reading), query params.
+Test: Unit tests for parser; integration with curl for GET/POST.
+
+### Milestone: Server responds to basic HTTP requests like curl -X GET localhost:8080/ with 200 OK.
