@@ -9,6 +9,8 @@
 use my_web_server::Router;
 use my_web_server::{http::*, router::*};
 use std::net::{TcpListener, TcpStream};
+use std::sync::{Arc, Mutex};
+use std::thread;
 // Handles a single client connection by echoing all received data back
 //
 // Key Rust concepts demonstrated:
@@ -104,12 +106,27 @@ fn main() -> std::io::Result<()> {
     let bind_addr = "127.0.0.1:8000";
 
     // Set up router with handlers
-    let mut router = Router::new();
-    router.route(HttpMethod::GET, "/", handle_root);
-    router.route(HttpMethod::GET, "/hello", handle_hello);
-    router.route(HttpMethod::GET, "/echo", handle_echo);
-    router.route(HttpMethod::GET, "/json", handle_json);
-    router.route(HttpMethod::POST, "/data", handle_post_data);
+    let mut router = Arc::new(Mutex::new(Router::new()));
+    router
+        .lock()
+        .unwrap()
+        .route(HttpMethod::GET, "/", handle_root);
+    router
+        .lock()
+        .unwrap()
+        .route(HttpMethod::GET, "/hello", handle_hello);
+    router
+        .lock()
+        .unwrap()
+        .route(HttpMethod::GET, "/echo", handle_echo);
+    router
+        .lock()
+        .unwrap()
+        .route(HttpMethod::GET, "/json", handle_json);
+    router
+        .lock()
+        .unwrap()
+        .route(HttpMethod::POST, "/data", handle_post_data);
 
     println!("[INFO] Server listening on http://{}", bind_addr);
     println!("[INFO] Available routes:");
@@ -129,7 +146,11 @@ fn main() -> std::io::Result<()> {
             Ok(stream) => {
                 // Successfully accepted a connection
                 // Handle the connection ( currently blocking - will fix in Phase 2)
-                handle_client(stream, &router);
+                let client_rounter = Arc::clone(&router);
+                thread::spawn(move || {
+                    println!("hello from thread: {:#?}", thread::current().id());
+                    handle_client(stream, &client_rounter.lock().unwrap());
+                });
             }
             // Error accepting connection ( log but keep server running)
             Err(e) => eprintln!("[ERROR]Failed to accept connection: {}", e),

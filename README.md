@@ -27,3 +27,17 @@ Edge cases: Handle malformed requests, large bodies (chunked reading), query par
 Test: Unit tests for parser; integration with curl for GET/POST.
 
 ### Milestone: Server responds to basic HTTP requests like curl -X GET localhost:8080/ with 200 OK.
+
+
+### Phase 3: Introduce Concurrency with Threads (Multi-Threading – 2-3 weeks)
+
+Goals: Handle multiple connections simultaneously using threads.
+Key Rust Skills: Threads (std::thread), channels (mpsc), shared state with Mutex/Arc, Send/Sync traits.
+Steps:
+Thread per connection: In the accept loop, spawn a thread for each TcpStream.
+Thread pool: Limit threads with a fixed pool (implement a simple one using Vec<JoinHandle> or use threadpool crate later).
+Shared resources: If needed (e.g., for a counter), use Arc<Mutex<u32>>.
+Graceful shutdown: Use channels to signal threads to stop.
+Test: Stress with multiple curls or ab (Apache Benchmark); monitor with htop.
+
+### Milestone: Server handles 100+ concurrent connections without blocking.
